@@ -122,7 +122,7 @@ ls -lah
 sudo bash install.sh
 ```
 
-Installer bersifat interaktif. Berdasarkan panduan upstream, kamu akan menemukan prompt terkait:
+Installer bersifat interaktif. Berdasarkan panduan upstream, installer memeriksa versi Ubuntu, port yang sedang dipakai, dan instalasi yang sudah ada; memasang dependency sistem (Python, venv, curl, unzip); dapat memasang Traccar; membuat user service khusus `jzfleet`; memasang portal ke `/opt/jz-fleetpulse` dengan virtual environment Python; membuat `/etc/jz-fleetpulse.env` dengan permission privat; membuat service systemd; menjalankan health check; dan memasang utilitas `fleetpulse-upgrade`.\n\nKamu akan menemukan prompt terkait:
 
 - Port portal FleetPulse.
 - Username dan password administrator portal.
@@ -216,13 +216,7 @@ Contoh UFW dari panduan upstream untuk server yang menerima akses administrasi d
 
 ```bash
 # SSH, web Traccar, dan portal FleetPulse hanya dari LAN
-sudo ufw allow from 192.168.0.0/16 to any port 22 proto tcp
-sudo ufw allow from 192.168.0.0/16 to any port 8082 proto tcp
-sudo ufw allow from 192.168.0.0/16 to any port 8090 proto tcp
-
-# HTTP dan HTTPS publik, hanya jika menggunakan domain/reverse proxy
-sudo ufw allow 80/tcp
-sudo ufw allow 443/tcp
+sudo ufw allow from 192.168.0.0/16 to any port 22,8082,8090 proto tcp
 
 # Traccar Client, jika memang digunakan (akses dari internet ke server)
 sudo ufw allow 5055/tcp
@@ -252,7 +246,7 @@ Jangan menambahkan aturan `192.168.0.0/16` untuk server internet publik kecuali 
 | 5055/TCP | Traccar Client | Buka jika menggunakan Traccar Client |
 | Port tracker lain | GPS hardware sesuai protokol | Buka hanya port/protokol perangkat yang digunakan |
 
-Jika UFW sudah aktif, installer v0.9.11 disebut dapat menambahkan aturan port yang dibutuhkan secara otomatis. Tetap periksa hasilnya dengan `sudo ufw status verbose`. Port 80/443 diperlukan untuk akses web publik/reverse proxy dan sertifikat HTTPS; jangan membuka port web administratif langsung ke internet tanpa kebutuhan yang jelas. Akses keluar server untuk APT, Python package, unduhan Traccar, dan tile peta juga harus diizinkan oleh firewall jaringan/upstream policy.\n\nJika server berada di belakang router kantor dengan IP privat, buat port-forward/NAT dari IP publik ke server untuk port tracker yang dipakai. Gunakan hostname seperti `gps.domainanda.com` agar pergantian IP/ISP lebih mudah.\n\nPort perangkat GPS hardware bergantung pada protokol dan model tracker. Contoh port yang disebut dalam panduan upstream antara lain GT06 `5023` dan Teltonika `5027`. Verifikasi konfigurasi Traccar dan perangkat sebelum membuka port tersebut.
+Jika UFW sudah aktif, panduan v0.9.11 menyebut installer dapat membuka port web yang diperlukan secara otomatis. Tetap periksa hasilnya dengan `sudo ufw status verbose`. Untuk skenario HTTPS publik, port web 80/443 perlu diizinkan pada firewall host/router/cloud sesuai rancangan Nginx dan sertifikat. Jangan membuka port web administratif langsung ke internet tanpa kebutuhan yang jelas. Akses keluar server untuk APT, Python package, unduhan Traccar, dan tile peta juga harus diizinkan oleh firewall jaringan/upstream policy.\n\nJika server berada di belakang router kantor dengan IP privat, buat port-forward/NAT dari IP publik ke server untuk port tracker yang dipakai. Gunakan hostname seperti `gps.domainanda.com` agar pergantian IP/ISP lebih mudah.\n\nPort perangkat GPS hardware bergantung pada protokol dan model tracker. Contoh port yang disebut dalam panduan upstream antara lain GT06 `5023` dan Teltonika `5027`. Verifikasi konfigurasi Traccar dan perangkat sebelum membuka port tersebut.
 
 Untuk akses publik, arahkan DNS A record domain ke IP publik server. Ikuti konfigurasi Nginx dan HTTPS pada panduan upstream, termasuk proses sertifikat Let's Encrypt. Membuka port saja tidak otomatis membuat koneksi menjadi HTTPS, ya.
 
@@ -287,7 +281,7 @@ Untuk memasang bundle upgrade yang sudah diekstrak, ikuti instruksi rilis. Pandu
 
 ### Lokasi backup
 
-Backup FleetPulse didokumentasikan berada di:
+Backup FleetPulse didokumentasikan berada di (retensi default 10 backup terakhir):
 
 ```text
 /var/backups/jz-fleetpulse
