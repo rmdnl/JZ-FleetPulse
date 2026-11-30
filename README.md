@@ -202,17 +202,59 @@ Setelah akun yang diperlukan dibuat, nonaktifkan pendaftaran pengguna publik di 
 
 ## 🌐 Domain, firewall, dan HTTPS
 
-Untuk penggunaan produksi, sebaiknya jangan mengekspos semua service langsung ke internet.
+Untuk penggunaan produksi, jangan mengekspos semua service langsung ke internet. Contoh di bawah memakai UFW dan subnet LAN `192.168.0.0/16`.
 
-- Batasi akses SSH (`22/tcp`) hanya untuk IP administrator atau melalui VPN.
-- Batasi akses web Traccar (`8082/tcp`) untuk jaringan administrator.
-- Usahakan port aplikasi FleetPulse (`8090/tcp`) hanya diakses melalui reverse proxy.
-- Buka hanya port protokol tracker yang benar-benar digunakan.
-- Untuk akses publik, arahkan DNS A record domain ke IP publik server.
-- Ikuti konfigurasi Nginx dan HTTPS pada panduan upstream, termasuk proses sertifikat Let's Encrypt.
-- Jangan menganggap membuka port otomatis membuat koneksi menjadi HTTPS. Itu dua pekerjaan yang berbeda, ya.
+### Aturan firewall UFW
 
-Panduan upstream menjelaskan penggunaan Nginx + HTTPS untuk akses browser dan alur PWA/Android. Sesuaikan firewall dengan kebutuhan jaringanmu. Jangan menyalin aturan firewall secara membabi buta.
+**Penting sebelum mengaktifkan UFW:**
+- Pastikan kamu tahu IP/subnet asal koneksi SSH.
+- Jika server berada di LAN dengan alamat `192.168.x.x`, aturan SSH dari subnet di bawah bisa digunakan.
+- Jika server adalah VPS dan kamu mengaksesnya dari internet, **jangan mengandalkan aturan LAN ini**. Ganti subnet dengan IP publik administrator, misalnya `ADMIN_IP/32`, atau pastikan aturan SSH yang benar sudah dibuat sebelum menjalankan `ufw enable`.
+- Salah konfigurasi firewall bisa memutus akses SSH. Kalau provider VPS menyediakan console/rescue, pastikan kamu tahu cara mengaksesnya.
+
+Contoh untuk server yang hanya menerima akses administrasi dari jaringan `192.168.0.0/16`:
+
+```bash
+# SSH, web Traccar, dan portal FleetPulse hanya dari LAN
+sudo ufw allow from 192.168.0.0/16 to any port 22 proto tcp
+sudo ufw allow from 192.168.0.0/16 to any port 8082 proto tcp
+sudo ufw allow from 192.168.0.0/16 to any port 8090 proto tcp
+
+# HTTP dan HTTPS publik, hanya jika menggunakan domain/reverse proxy
+sudo ufw allow 80/tcp
+sudo ufw allow 443/tcp
+
+# Traccar Client, jika memang digunakan
+sudo ufw allow 5055/tcp
+
+# Aktifkan firewall dan periksa aturan
+sudo ufw enable
+sudo ufw status
+```
+
+Kalau kamu memakai VPS dan SSH hanya boleh dari satu IP publik administrator, buat aturan SSH seperti ini **sebelum** mengaktifkan UFW (ganti alamat contoh):
+
+```bash
+sudo ufw allow from ADMIN_IP/32 to any port 22 proto tcp
+```
+
+Jangan menambahkan aturan `192.168.0.0/16` untuk server internet publik kecuali memang ada jaringan privat/VPN dengan subnet tersebut. Untuk akses Traccar dan FleetPulse, tentukan apakah port 8082/8090 hanya untuk LAN/VPN atau perlu dibuka publik. Dalam setup reverse proxy, praktik yang lebih aman adalah membatasi akses langsung ke port aplikasi dan Traccar, lalu melayani pengguna melalui HTTPS di port 443.
+
+### Port yang perlu dipahami
+
+| Port | Kegunaan | Saran akses |
+| --- | --- | --- |
+| 22/TCP | SSH administrasi | IP admin atau VPN saja |
+| 80/TCP | HTTP dan validasi/redirect HTTPS | Publik jika memakai domain/Let's Encrypt |
+| 443/TCP | HTTPS melalui Nginx | Publik jika portal diakses dari internet |
+| 8082/TCP | Web Traccar | LAN/VPN atau IP admin saja |
+| 8090/TCP | Portal FleetPulse | Sebaiknya melalui reverse proxy; batasi akses langsung |
+| 5055/TCP | Traccar Client | Buka jika menggunakan Traccar Client |
+| Port tracker lain | GPS hardware sesuai protokol | Buka hanya port/protokol perangkat yang digunakan |
+
+Port perangkat GPS hardware bergantung pada protokol dan model tracker. Contoh port yang disebut dalam panduan upstream antara lain GT06 `5023` dan Teltonika `5027`. Verifikasi konfigurasi Traccar dan perangkat sebelum membuka port tersebut.
+
+Untuk akses publik, arahkan DNS A record domain ke IP publik server. Ikuti konfigurasi Nginx dan HTTPS pada panduan upstream, termasuk proses sertifikat Let's Encrypt. Membuka port saja tidak otomatis membuat koneksi menjadi HTTPS, ya.
 
 **Saran keamanan:** gunakan password unik dan kuat, perbarui Ubuntu secara berkala, batasi akses administratif, dan jangan pernah membagikan file environment yang berisi kredensial.
 
