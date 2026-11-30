@@ -20,7 +20,8 @@
 | Portal FleetPulse | Port default **8090** |
 | Web Traccar | Port default **8082** |
 | Traccar Client | **5055/TCP** |
-| Penyimpanan | Minimum 20 GB; rekomendasi 40 GB atau lebih untuk histori GPS |\n| Lisensi menurut dokumentasi upstream | GNU GPL v3 (GPL-3.0) |
+| Penyimpanan | Minimum 20 GB; rekomendasi 40 GB atau lebih untuk histori GPS |
+| Lisensi menurut dokumentasi upstream | GNU GPL v3 (GPL-3.0) |
 
 Repository ini menyediakan arsip installer. Panduan instalasi dan konfigurasi lengkap dari pembuat upstream tersedia di [JZ-FleetPulse Installation & Configuration Guide](https://aacable.wordpress.com/2026/11/14/jz-fleetpulse-installation-configuration-guide-traccar-ubuntu/).
 
@@ -122,7 +123,9 @@ ls -lah
 sudo bash install.sh
 ```
 
-Installer bersifat interaktif. Berdasarkan panduan upstream, installer memeriksa versi Ubuntu, port yang sedang dipakai, dan instalasi yang sudah ada; memasang dependency sistem (Python, venv, curl, unzip); dapat memasang Traccar; membuat user service khusus `jzfleet`; memasang portal ke `/opt/jz-fleetpulse` dengan virtual environment Python; membuat `/etc/jz-fleetpulse.env` dengan permission privat; membuat service systemd; menjalankan health check; dan memasang utilitas `fleetpulse-upgrade`.\n\nKamu akan menemukan prompt terkait:
+Installer bersifat interaktif. Berdasarkan panduan upstream, installer memeriksa versi Ubuntu, port yang sedang dipakai, dan instalasi yang sudah ada; memasang dependency sistem (Python, venv, curl, unzip); dapat memasang Traccar; membuat user service khusus `jzfleet`; memasang portal ke `/opt/jz-fleetpulse` dengan virtual environment Python; membuat `/etc/jz-fleetpulse.env` dengan permission privat; membuat service systemd; menjalankan health check; dan memasang utilitas `fleetpulse-upgrade`.
+
+Kamu akan menemukan prompt terkait:
 
 - Port portal FleetPulse.
 - Username dan password administrator portal.
@@ -151,7 +154,11 @@ Installer akan menampilkan alamat, service, dan lokasi file yang digunakan. Nila
 
 Ini adalah nilai default yang didokumentasikan, bukan jaminan bahwa semua instalasi memakai konfigurasi yang sama. Cek output installer di server kamu.
 
-### Login pertama kali\n\nBuka portal di `http://IP-SERVER:8090`, lalu login dengan username dan password portal yang kamu buat saat instalasi. Dashboard yang masih kosong pada awal instalasi itu normal. Kendaraan akan muncul setelah Traccar menerima posisi GPS pertama. Indikator **Traccar Connected** menandakan portal berhasil berkomunikasi dengan Traccar. Setelah lima kali salah password, login dapat dijeda beberapa menit.\n\n### Cek service
+### Login pertama kali
+
+Buka portal di `http://IP-SERVER:8090`, lalu login dengan username dan password portal yang kamu buat saat instalasi. Dashboard yang masih kosong pada awal instalasi itu normal. Kendaraan akan muncul setelah Traccar menerima posisi GPS pertama. Indikator **Traccar Connected** menandakan portal berhasil berkomunikasi dengan Traccar. Setelah lima kali salah password, login dapat dijeda beberapa menit.
+
+### Cek service
 
 ```bash
 sudo systemctl status jz-fleetpulse jz-fleetpulse-worker --no-pager
@@ -246,7 +253,11 @@ Jangan menambahkan aturan `192.168.0.0/16` untuk server internet publik kecuali 
 | 5055/TCP | Traccar Client | Buka jika menggunakan Traccar Client |
 | Port tracker lain | GPS hardware sesuai protokol | Buka hanya port/protokol perangkat yang digunakan |
 
-Jika UFW sudah aktif, panduan v0.9.11 menyebut installer dapat membuka port web yang diperlukan secara otomatis. Tetap periksa hasilnya dengan `sudo ufw status verbose`. Untuk skenario HTTPS publik, port web 80/443 perlu diizinkan pada firewall host/router/cloud sesuai rancangan Nginx dan sertifikat. Jangan membuka port web administratif langsung ke internet tanpa kebutuhan yang jelas. Akses keluar server untuk APT, Python package, unduhan Traccar, dan tile peta juga harus diizinkan oleh firewall jaringan/upstream policy.\n\nJika server berada di belakang router kantor dengan IP privat, buat port-forward/NAT dari IP publik ke server untuk port tracker yang dipakai. Gunakan hostname seperti `gps.domainanda.com` agar pergantian IP/ISP lebih mudah.\n\nPort perangkat GPS hardware bergantung pada protokol dan model tracker. Contoh port yang disebut dalam panduan upstream antara lain GT06 `5023` dan Teltonika `5027`. Verifikasi konfigurasi Traccar dan perangkat sebelum membuka port tersebut.
+Jika UFW sudah aktif, panduan v0.9.11 menyebut installer dapat membuka port web yang diperlukan secara otomatis. Tetap periksa hasilnya dengan `sudo ufw status verbose`. Untuk skenario HTTPS publik, port web 80/443 perlu diizinkan pada firewall host/router/cloud sesuai rancangan Nginx dan sertifikat. Jangan membuka port web administratif langsung ke internet tanpa kebutuhan yang jelas. Akses keluar server untuk APT, Python package, unduhan Traccar, dan tile peta juga harus diizinkan oleh firewall jaringan/upstream policy.
+
+Jika server berada di belakang router kantor dengan IP privat, buat port-forward/NAT dari IP publik ke server untuk port tracker yang dipakai. Gunakan hostname seperti `gps.domainanda.com` agar pergantian IP/ISP lebih mudah.
+
+Port perangkat GPS hardware bergantung pada protokol dan model tracker. Contoh port yang disebut dalam panduan upstream antara lain GT06 `5023` dan Teltonika `5027`. Verifikasi konfigurasi Traccar dan perangkat sebelum membuka port tersebut.
 
 Untuk akses publik, arahkan DNS A record domain ke IP publik server. Ikuti konfigurasi Nginx dan HTTPS pada panduan upstream, termasuk proses sertifikat Let's Encrypt. Membuka port saja tidak otomatis membuat koneksi menjadi HTTPS, ya.
 
