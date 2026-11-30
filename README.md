@@ -103,6 +103,20 @@ wget -O jz-fleetpulse-install_v0.9.11_20261126-1405.tar.gz \
   "https://github.com/rmdnl/JZ-FleetPulse/raw/refs/heads/main/jz-fleetpulse-install_v0.9.11_20261126-1405.tar.gz"
 ```
 
+Verifikasi integritas arsip sebelum diekstrak:
+
+```bash
+sha256sum jz-fleetpulse-install_v0.9.11_20261126-1405.tar.gz
+```
+
+Hash SHA-256 yang dicantumkan pada pengumuman upstream v0.9.11:
+
+```text
+2935d73b58d405555cc9ce87760f02b9d348e229a855eda0873d978c7be74289
+```
+
+Pastikan hasil hash cocok. Jika berbeda, jangan lanjut ekstrak atau jalankan installer. Unduh ulang bundle dari sumber rilis yang tepercaya.
+
 ### 3. Ekstrak arsip
 
 ```bash
